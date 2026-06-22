@@ -5,8 +5,8 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -27,38 +27,59 @@ public class LoginValidationTest {
 
         driver.manage().window().maximize();
 
+        driver.manage().timeouts()
+                .implicitlyWait(Duration.ofSeconds(10));
+
         driver.get("https://demowebshop.tricentis.com/");
     }
 
     @Test
-    public void verifyInvalidLogin() {
+    public void verifyInvalidLogin() throws InterruptedException {
 
+        // Click Login link
         driver.findElement(By.linkText("Log in")).click();
 
-        driver.findElement(By.name("Email"))
+        // Enter invalid email
+        driver.findElement(By.id("Email"))
                 .sendKeys("wrong@gmail.com");
 
+        // Enter invalid password
         driver.findElement(By.id("Password"))
                 .sendKeys("wrongpassword");
 
-        driver.findElement(By.cssSelector("input.button-1.login-button"))
+        // Click Login button
+        driver.findElement(
+                By.cssSelector("input.button-1.login-button"))
                 .click();
 
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(50));
+        // Wait for error message
+        WebDriverWait wait = new WebDriverWait(driver,
+                Duration.ofSeconds(10));
 
-        WebElement errorMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.className("validation-summary-errors")));
+        WebElement errorMessage = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(
+                        By.cssSelector(".validation-summary-errors")));
 
+        // Get actual text
         String actualText = errorMessage.getText();
 
-        Assert.assertTrue(actualText.contains("Login was unsuccessful"));
+        // Print error message
+        System.out.println(actualText);
+
+        // Validation
+        Assert.assertTrue(
+                actualText.contains("Login was unsuccessful"));
 
         System.out.println("Error message verified successfully.");
+
+        Thread.sleep(3000);
     }
 
     @AfterMethod
     public void tearDown() {
 
-        driver.quit();
+        if (driver != null) {
+            driver.quit();
+        }
     }
 }
